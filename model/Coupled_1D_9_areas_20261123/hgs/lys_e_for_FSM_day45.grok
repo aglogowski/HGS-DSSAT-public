@@ -1,0 +1,479 @@
+!--------------------------  Problem description
+Arek Field Lysimeter v1 stand alone DSSAT SWSW7501.WHX
+3 x 3 x 14 Node Model to develop mapping
+Event - Experiment forcing
+
+
+end title
+
+!--------------------------  Grid generation
+    generate variable rectangles
+        3 !nx
+        0
+        1
+        2
+
+
+        3 !ny
+        0
+        1
+        2
+
+    generate layers interactive
+
+        base elevation
+            elevation constant
+            0
+
+        end ! base elevation
+
+        new layer
+            layer name 
+            NoCoup
+
+            proportional sublayering
+            3
+            0.5
+            0.5
+            0.5
+
+            elevation constant
+            1.5
+        end ! new layer
+
+        new layer
+            layer name
+            Coup
+
+            proportional sublayering
+            9
+            0.05
+            0.1
+            0.15
+            0.15
+            0.15
+            0.15
+            0.15
+            0.3
+            0.3
+       
+
+            elevation constant
+            3
+        end ! new layer
+
+    end ! generate layer interactive
+
+end !grid generation
+
+
+
+!--------------------------  General simulation parameters
+units: kilogram-metre-day
+transient flow
+unsaturated
+
+finite difference mode
+! control volume ! from HTH
+
+!remove negative coefficients ! no in arek et model
+
+!no nodal flow check
+
+compute underrelaxation factor
+
+ dual nodes for surface flow ! no in arek et model
+! transport time weighting ! from HTH
+! 1.0 ! for fully implicit, from FC
+! Upstream weighting factor ! from HTH
+! 1.0
+! Upstream weighting of velocities ! from HTH
+! 1.0 1.0 1.0
+!!!! arek tests
+! Dual nodes for fracture flow
+! Defined flow
+
+!--------------------------  Porous media properties
+
+use domain type
+porous media
+
+properties file
+lys_e.mprops
+
+! Define whole model as one soil type
+choose elements all
+new zone
+1
+
+clear chosen zones
+clear chosen elements
+
+choose zone number
+1
+read properties
+gen_soil
+
+clear chosen zones
+! Coup zone (0-150 cm depth) split into the 5 DSSAT hydraulic soils.
+! Element layers are numbered from the model base: 1-3 = NoCoup (150-300 cm),
+! 4-12 = DSSAT layers 9..1 (mesh: 0.3,0.3,0.15x5,0.1,0.05 m from bottom to top)
+
+! zone 2: dssat_soil1 (DSSAT layers 1-2, 0-15 cm), element layers 11-12
+Choose elements by layer
+    11 12
+new zone
+2
+
+clear chosen zones
+clear chosen faces
+clear chosen nodes
+clear chosen elements
+clear chosen segments
+
+choose zone number
+    2
+read properties
+dssat_soil1
+
+clear chosen zones
+clear chosen faces
+clear chosen nodes
+clear chosen elements
+clear chosen segments
+
+! zone 3: dssat_soil2 (DSSAT layer 3, 15-30 cm), element layers 10-10
+Choose elements by layer
+    10 10
+new zone
+3
+
+clear chosen zones
+clear chosen faces
+clear chosen nodes
+clear chosen elements
+clear chosen segments
+
+choose zone number
+    3
+read properties
+dssat_soil2
+
+clear chosen zones
+clear chosen faces
+clear chosen nodes
+clear chosen elements
+clear chosen segments
+
+! zone 4: dssat_soil3 (DSSAT layer 4, 30-45 cm), element layers 9-9
+Choose elements by layer
+    9 9
+new zone
+4
+
+clear chosen zones
+clear chosen faces
+clear chosen nodes
+clear chosen elements
+clear chosen segments
+
+choose zone number
+    4
+read properties
+dssat_soil3
+
+clear chosen zones
+clear chosen faces
+clear chosen nodes
+clear chosen elements
+clear chosen segments
+
+! zone 5: dssat_soil4 (DSSAT layers 5-6, 45-75 cm), element layers 7-8
+Choose elements by layer
+    7 8
+new zone
+5
+
+clear chosen zones
+clear chosen faces
+clear chosen nodes
+clear chosen elements
+clear chosen segments
+
+choose zone number
+    5
+read properties
+dssat_soil4
+
+clear chosen zones
+clear chosen faces
+clear chosen nodes
+clear chosen elements
+clear chosen segments
+
+! zone 6: dssat_soil5 (DSSAT layers 7-9, 75-150 cm), element layers 4-6
+Choose elements by layer
+    4 6
+new zone
+6
+
+clear chosen zones
+clear chosen faces
+clear chosen nodes
+clear chosen elements
+clear chosen segments
+
+choose zone number
+    6
+read properties
+dssat_soil5
+
+clear chosen zones
+clear chosen faces
+clear chosen nodes
+clear chosen elements
+clear chosen segments
+
+!!--Begin Initial Head Section--
+! Set initial heads from day n-1
+choose nodes all
+
+initial head from output file
+lys_e_for_FSM_day44o.head_pm.0001
+
+clear chosen nodes
+!!--End Initial Head Section--
+
+! Set measured water table boundary at bottom of model
+choose nodes bottom
+
+create node set
+lys_bottom
+
+clear chosen nodes
+
+boundary condition
+
+	type
+	head
+	
+	node set
+	lys_bottom
+	
+	time value table
+	0.0 1.5
+	end
+end
+
+!!--Begin Flux Nodal for DSSAT ET Section--
+!Flux Nodal Block for Coupled Model
+choose nodes sheet
+13
+choose nodes sheet
+12
+choose nodes sheet
+11
+choose nodes sheet
+10
+choose nodes sheet
+9
+choose nodes sheet
+8
+choose nodes sheet
+7
+choose nodes sheet
+6
+choose nodes sheet
+5
+choose nodes sheet
+4
+
+create node set
+coupled_section
+
+chosen nodes to tecplot
+
+clear chosen zones
+clear chosen elements
+clear chosen nodes
+clear chosen faces
+
+! Set flux nodal to force DSSAT ET
+boundary condition
+    type
+    flux nodal
+
+    name
+    nodal sink
+
+    node set
+    coupled_section
+
+    time file table
+    0.0 45nflux.txt
+    0.0416667 none
+    end
+
+    tecplot output
+
+end
+
+!!--End Flux Nodal for DSSAT ET Section--
+
+choose nodes all
+
+write chosen nodes xyz
+pm_nodes.txt
+
+clear chosen zones
+clear chosen elements
+clear chosen nodes
+clear chosen faces
+
+!--------------------------  Overland flow properties
+use domain type
+surface
+
+properties file
+lys_e.oprops
+
+! Set olf properties on top of model to generic grass
+choose faces top
+
+new zone
+1
+
+clear chosen zones
+clear chosen faces
+
+choose zone number 
+1
+read properties
+gen_grass
+
+clear chosen zones
+clear chosen faces
+
+choose surface flow nodes
+
+write chosen nodes xyz
+olf_nodes.txt
+
+clear chosen zones
+clear chosen elements
+clear chosen nodes
+clear chosen faces
+
+!Set olf initial condition
+choose nodes all 
+!!--Begin OLF Initial Condition Section--
+initial head from output file
+lys_e_for_FSM_day44o.head_olf.0001
+
+!!--End OLF Initial Condition Section--
+
+clear chosen zones
+clear chosen elements
+clear chosen nodes
+clear chosen faces
+
+
+!--------------------------  Weather forcing properties
+
+! Apply P at top
+choose faces top
+
+create face set from chosen faces
+top
+
+clear chosen faces
+
+
+boundary condition
+    type
+    rain
+
+    face set
+    top
+    
+!!--Begin Precipitation Time Series Section--
+    time value table
+    0.0 0.00180
+    end
+!!--End Precipitation Time Series Section--
+end
+!!--End Solute Transport Initial Concentration Section--
+
+
+!--------------------------  Solution controls
+
+Newton maximum iterations
+20
+Jacobian epsilon
+1.0d-6
+Newton absolute convergence criteria
+1.0d-5
+Newton residual convergence criteria
+1.0d-5
+newton maximum update for head
+1
+newton maximum update for depth
+1
+! Concentration control ! from HTH
+! 0.5 0.5
+
+!--------------------------  Timestep controls
+newton iteration control
+15
+
+!maximum timestep
+!1E-3
+Time varying maximum timestep
+0 1E-3
+0.1 0.1
+end
+! minimum timestep
+! 1E-12
+minimum timestep
+1E-20
+initial timestep
+1.157407E-5
+maximum timestep multiplier
+2.5
+
+minimum timestep multiplier
+0.5
+
+
+!--------------------------  Output
+
+output times
+!!--Begin Output Times Section--
+1.0
+end
+!!--End Output Times Section--
+
+! make observation well from xy
+! sat_prof
+! 1, 1
+! 1, 13
+
+make observation well from xy
+1
+1, 1
+1, 13
+
+clear chosen zones
+clear chosen elements
+clear chosen nodes
+clear chosen faces
+clear chosen segments
+
+choose faces top
+
+fluid mass balance for olf areas for chosen faces
+1
+
+Nodal fluid mass balance for selected nodes from multifeature shp file
+..\mapping\model_2d_cvs
+dssat_id

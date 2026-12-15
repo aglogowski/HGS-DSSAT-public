@@ -1,0 +1,12 @@
+Base_Raster.tif
+FSM_su1o.head_pm.0001
+FSM_su1o.head_olf.0001
+Field.shp
+Field.cpg
+Field.dbf
+Field.shx
+FSM.mprops
+FSM_nitrate.mprops
+FSM.etprops
+FSM.oprops
+parallelindx.dat

@@ -1,0 +1,49 @@
+!--------------------------  Overland Properties
+
+!--Baseline Land Cover Section--
+
+!----------------------------------- Channel
+channel
+    x friction
+    1.74E-06
+
+    y friction
+    1.74E-06
+
+    rill storage height
+    0.005
+
+    obstruction storage height
+    0.010
+
+    coupling length
+    1.00E-03
+end
+
+
+
+!----------------------------------- Field Cover
+Generic_Crop
+    x friction
+    1.52E-06
+
+    y friction
+    1.52E-06
+
+    rill storage height
+    0.005
+
+    obstruction storage height
+    0.010
+
+    coupling length
+    1.00E-03
+end
+
+
+
+!--Measures Section 1--
+
+!--Measures Section 2--
+
+!--Measures Section 3--

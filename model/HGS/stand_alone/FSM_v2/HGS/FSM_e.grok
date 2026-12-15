@@ -1,0 +1,1189 @@
+!--------------------------  Problem description
+S_10_ST_L_AT_M1_SD_2_FC_GC_LC_HL_AD_0
+Hot-Start Event Simulation
+5 mm/hr rain event for 1 hr followed by 15 days no rain
+
+
+
+
+end title
+
+!--------------------------  Grid generation
+    generate variable rectangles
+        12 !nx
+        0
+        10
+        20
+        30
+        40
+        50
+        60
+        70
+        80
+        90
+        100
+        110
+
+
+
+        11 !ny
+        0
+        10
+        20
+        30
+        40
+        50
+        60
+        70
+        80
+        90
+        100
+
+
+    
+    generate layers interactive
+
+        base elevation
+            elevation from bilinear function in xy
+            0.0 10.0 0.0 100.0
+            1000.0000000 0.0 0.0 0.0250000 0.0
+
+            elevation from bilinear function in xy
+            10.0 110.0 0.0 100.0
+            1000.0000000 0.1000000 0.0 0.0250000 0.0
+
+        end ! base elevation
+
+        new layer
+            layer name
+            base layers
+
+            elevation from bilinear function in xy
+            0.0 10.0 0.0 100.0
+            1019.0000000 0.0 0.0 0.0250000 0.0
+
+            elevation from bilinear function in xy
+            10.0 110.0 0.0 100.0
+            1019.0000000 0.1000000 0.0 0.0250000 0.0
+
+            proportional sublayering
+                6
+                1.0
+                2.0
+                4.0
+                4.0
+                4.0
+                4.0
+        end ! new layer
+
+        new layer
+            layer name
+            top layers
+
+            minimum layer thickness
+            0.005
+
+            elevation from raster
+            ./Base_Raster.tif
+
+            proportional sublayering
+                18
+                0.05
+                0.1
+                0.15
+                0.15
+                0.15
+                0.15
+                0.15
+                0.3
+                0.3
+                0.5
+                1.0
+                1.0
+                1.0
+                1.0
+                1.0
+                1.0
+                1.0
+                1.0
+        end ! new layer
+
+    end ! generate layer interactive
+
+end !grid generation
+
+!--------------------------  General simulation parameters
+units: kilogram-metre-day
+transient flow
+unsaturated
+
+no nodal flow check
+
+finite difference mode
+
+compute underrelaxation factor
+
+dual nodes for surface flow
+
+!--------------------------  Porous media properties
+
+use domain type
+porous media
+
+properties file
+FSM.mprops
+
+! First, define all as aquifer material
+
+choose elements all
+new zone
+1
+
+clear chosen zones
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+
+choose zone number
+1
+read properties
+Aq_M1
+
+clear chosen zones
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+
+! Second, define soil below the DSSAT root zone (element layers 13-15, 1.5-4 m)
+choose elements by layer
+13.0000000 15.0000000
+
+new zone
+2
+
+clear chosen zones
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+
+choose zone number
+2
+read properties
+gen_soil2
+
+clear chosen zones
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+
+! Third, the DSSAT root zone (0-150 cm) as the 5 DSSAT hydraulic soils.
+! Element layers 16-24 = DSSAT layers 9..1 (0.3,0.3,0.15x5,0.1,0.05 m, top = 24)
+
+! zone 3: dssat_soil1 (DSSAT layers 1-2, 0-15 cm), element layers 23-24
+Choose elements by layer
+    23.0000000 24.0000000
+new zone
+3
+
+clear chosen zones
+clear chosen faces
+clear chosen nodes
+clear chosen elements
+clear chosen segments
+
+choose zone number
+    3
+read properties
+dssat_soil1
+
+clear chosen zones
+clear chosen faces
+clear chosen nodes
+clear chosen elements
+clear chosen segments
+
+! zone 4: dssat_soil2 (DSSAT layer 3, 15-30 cm), element layers 22-22
+Choose elements by layer
+    22.0000000 22.0000000
+new zone
+4
+
+clear chosen zones
+clear chosen faces
+clear chosen nodes
+clear chosen elements
+clear chosen segments
+
+choose zone number
+    4
+read properties
+dssat_soil2
+
+clear chosen zones
+clear chosen faces
+clear chosen nodes
+clear chosen elements
+clear chosen segments
+
+! zone 5: dssat_soil3 (DSSAT layer 4, 30-45 cm), element layers 21-21
+Choose elements by layer
+    21.0000000 21.0000000
+new zone
+5
+
+clear chosen zones
+clear chosen faces
+clear chosen nodes
+clear chosen elements
+clear chosen segments
+
+choose zone number
+    5
+read properties
+dssat_soil3
+
+clear chosen zones
+clear chosen faces
+clear chosen nodes
+clear chosen elements
+clear chosen segments
+
+! zone 6: dssat_soil4 (DSSAT layers 5-6, 45-75 cm), element layers 19-20
+Choose elements by layer
+    19.0000000 20.0000000
+new zone
+6
+
+clear chosen zones
+clear chosen faces
+clear chosen nodes
+clear chosen elements
+clear chosen segments
+
+choose zone number
+    6
+read properties
+dssat_soil4
+
+clear chosen zones
+clear chosen faces
+clear chosen nodes
+clear chosen elements
+clear chosen segments
+
+! zone 7: dssat_soil5 (DSSAT layers 7-9, 75-150 cm), element layers 16-18
+Choose elements by layer
+    16.0000000 18.0000000
+new zone
+7
+
+clear chosen zones
+clear chosen faces
+clear chosen nodes
+clear chosen elements
+clear chosen segments
+
+choose zone number
+    7
+read properties
+dssat_soil5
+
+clear chosen zones
+clear chosen faces
+clear chosen nodes
+clear chosen elements
+clear chosen segments
+
+!!--Begin Initial Head Section--
+! Set initial heads to output of Spin-Up 2
+choose nodes all
+initial head from output file
+FSM_su1o.head_pm.0001
+
+clear chosen zones
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+
+
+Choose nodes sheet
+25
+Choose nodes sheet
+24
+Choose nodes sheet
+23
+Choose nodes sheet
+22
+Choose nodes sheet
+21
+Choose nodes sheet
+20
+Choose nodes sheet
+19
+Choose nodes sheet
+18
+Choose nodes sheet
+17
+Choose nodes sheet
+16
+Choose nodes sheet
+15
+Choose nodes sheet
+14
+Choose nodes sheet
+13
+
+initial head from depth-saturation table
+! depth_from_surface_m  degree_of_saturation
+! Computed from DSSAT DAS=0 initial VWC using S = VWC / porosity (porosity=0.44)
+! DSSAT layer midpoints (Coup zone: 0-1.5 m from surface) + NoCoup bottom (1.5-3.0 m)
+    0.000  0.52   ! Layer 1  (0-5 cm):    VWC=0.230, S=0.230/0.44=0.52
+    0.100  0.52   ! Layer 2  (5-15 cm):   VWC=0.230, S=0.52
+    0.140  0.52
+    0.150  0.57
+    0.200  0.57
+    0.225  0.57   ! Layer 3  (15-30 cm):  VWC=0.250, S=0.250/0.44=0.57
+
+    0.300  0.50
+    0.375  0.50   ! Layer 4  (30-45 cm):  VWC=0.220, S=0.220/0.44=0.50
+    0.525  0.50   ! Layer 5  (45-60 cm):  VWC=0.220, S=0.50
+    0.600  0.50
+    0.65   0.50   ! Layer 6  (60-75 cm):  VWC=0.220, S=0.50
+    0.700  0.50
+    0.740  0.50
+    0.755  0.57  
+    0.825  0.57   ! Layer 7  (75-90 cm):  VWC=0.250, S=0.57
+    1.050  0.57   ! Layer 8  (90-120 cm): VWC=0.250, S=0.57
+    1.350  0.57   ! Layer 9  (120-150 cm):VWC=0.250, S=0.57
+    1.500  0.57   ! NoCoup   (150-300 cm):continuation of Layer 9 value
+    2.000  0.57   ! NoCoup   (150-300 cm):continuation of Layer 9 value
+    3.000  0.57   ! NoCoup   (150-300 cm):continuation of Layer 9 value
+end
+
+clear chosen zones
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+
+
+
+
+
+!!--End Initial Head Section--
+
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+
+choose faces block by layer
+0.0 110.0
+0.0 0.0
+100.0 5000.0
+1 18.0000000
+
+create face set from chosen faces
+downslope_aq
+
+! Apply fluid transfer boundary condition - groundwater head at river elevation 1 km downstream of model
+boundary condition
+    type
+    fluid transfer
+
+    face set
+    downslope_aq
+
+    time value table
+    ! time ref head
+    0 1004.0000000
+    20000 1004.0000000
+    end
+
+    fluid transfer coefficients
+    0.000430 ! hydraulic conductivity
+    1000.0000000 ! distance
+end
+
+clear chosen zones
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+
+! Select soil downslope faces for groundwater boundary condition
+clear chosen zones
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+
+choose faces block by layer
+0.0 110.0
+0.0 0.0
+100.0 5000.0
+19.0000000 28.0000000
+
+create face set from chosen faces
+downslope_so
+
+! Apply fluid transfer boundary condition - groundwater head at river elevation 1 km downstream of model
+boundary condition
+    type
+    fluid transfer
+
+    face set
+    downslope_so
+
+    time value table
+    ! time ref head
+    0 1004.0000000
+    20000 1004.0000000
+    end
+
+    fluid transfer coefficients
+    0.002040 ! hydraulic conductivity
+    1000.0000000 ! distance
+end
+
+clear chosen zones
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+
+
+
+
+!!--Begin Flux Nodal for DSSAT ET Section--
+
+!!--End Flux Nodal for DSSAT ET Section--
+
+
+!--------------------------  Overland flow properties
+use domain type
+surface
+
+properties file
+FSM.oprops
+
+! Field
+clear chosen faces
+choose horizontal faces on layer
+25.0000000                ! layer
+10.0 110.0       ! x1 x2
+0.0 100.0      ! y1 y2
+
+new zone
+1
+
+clear chosen zones
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+
+choose zone number
+1
+read properties
+Generic_Crop
+
+clear chosen zones
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+
+! channel
+choose horizontal faces on layer
+25.0000000                ! layer
+0.0 10.0     ! x1 x2
+0.0 100.0       ! y1 y2
+
+new zone
+2
+
+clear chosen zones
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+
+choose zone number
+2
+
+read properties
+channel
+
+clear chosen zones
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+!!--Begin OLF Initial Condition Section--
+! Set initial heads to output of Spin-Up 1
+choose nodes all
+initial head from output file
+FSM_su1o.head_olf.0001
+!!--End OLF Initial Condition Section--
+clear chosen zones
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+
+choose nodes polyline top sheet
+2
+0.0 0.0
+10. 0.0
+
+create segment set
+outlet
+
+boundary condition
+    type
+    critical depth
+   
+    segment set
+    outlet
+
+end
+
+clear chosen zones
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+
+! Rest of Downstream Edge Critical Depth BC
+choose nodes polyline top sheet
+2
+10.0 0.0
+110.0 0.0
+
+create segment set
+lower_edge
+
+boundary condition
+    type
+    critical depth
+   
+    segment set
+    lower_edge
+
+end
+
+clear chosen zones
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+
+!--Measures Section OLF 1--
+
+!--Measures Section OLF 2--
+
+!--Measures Section OLF 3--
+
+!--------------------------  Weather forcing properties
+
+choose nodes top
+
+create face set
+top
+
+boundary condition
+    type
+    rain
+
+    face set
+    top
+
+!!--Begin Precipitation Time Series Section--
+    time value table
+1	0.002
+2	0.0036
+3	0
+4	0
+5	0
+6	0
+7	0
+8	0
+9	0
+10	0
+11	0
+12	0
+13	0.0033
+14	0.0033
+15	0.001
+16	0.0013
+17	0
+18	0
+19	0.0003
+20	0.0013
+21	0.0005
+22	0
+23	0.0076
+24	0
+25	0.003
+26	0.0023
+27	0
+28	0
+29	0
+30	0
+31	0
+32	0
+33	0.0023
+34	0.0036
+35	0
+36	0
+37	0.0033
+38	0.0015
+39	0.0203
+40	0.001
+41	0
+42	0.0005
+43	0
+44	0.0005
+45	0.0127
+46	0.0018
+47	0
+48	0
+49	0
+50	0
+51	0
+52	0
+53	0
+54	0.0013
+55	0
+56	0.0033
+57	0
+58	0
+59	0
+60	0
+61	0
+62	0
+63	0
+64	0
+65	0
+66	0.004
+67	0
+68	0
+69	0
+70	0
+71	0
+72	0
+73	0
+74	0
+75	0
+76	0
+77	0
+78	0
+79	0.0048
+80	0.0008
+81	0.0224
+82	0.0003
+83	0.0003
+84	0.0003
+85	0
+86	0
+87	0
+88	0.0097
+89	0
+90	0
+91	0
+92	0.002
+93	0
+94	0
+95	0
+96	0
+97	0
+98	0.0053
+99	0
+100	0.0079
+101	0.0046
+102	0.018
+    end
+!!--End Precipitation Time Series Section--
+end
+
+boundary condition
+    type
+    potential evapotranspiration
+
+    face set
+    top
+!!--Begin PET Time Series Section--
+    time value table
+    1	0.004482
+2	0.004047
+3	0.005595
+4	0.004673
+5	0.003334
+6	0.00471
+7	0.003683
+8	0.003112
+9	0.00262
+10	0.005447
+11	0.002144
+12	0.004387
+13	0.003185
+14	0.002733
+15	0.003368
+16	0.003941
+17	0.005054
+18	0.005916
+19	0.004574
+20	0.004186
+21	0.004587
+22	0.006702
+23	0.001594
+24	0.003733
+25	0.006549
+26	0.006375
+27	0.00431
+28	0.00455
+29	0.005079
+30	0.00538
+31	0.007008
+32	0.003351
+33	0.003377
+34	0.003355
+35	0.004819
+36	0.00498
+37	0.003826
+38	0.005108
+39	0.004189
+40	0.003873
+41	0.00632
+42	0.005224
+43	0.006949
+44	0.007425
+45	0.005473
+46	0.003158
+47	0.006355
+48	0.006776
+49	0.006672
+50	0.006669
+51	0.006375
+52	0.006427
+53	0.005269
+54	0.006579
+55	0.006741
+56	0.007552
+57	0.005462
+58	0.005847
+59	0.00596
+60	0.006511
+61	0.006407
+62	0.006704
+63	0.006314
+64	0.006912
+65	0.00669
+66	0.004776
+67	0.006131
+68	0.005197
+69	0.005373
+70	0.006111
+71	0.006094
+72	0.005398
+73	0.005873
+74	0.006536
+75	0.00591
+76	0.005595
+77	0.007812
+78	0.006858
+79	0.004768
+80	0.003528
+81	0.002862
+82	0.003147
+83	0.005874
+84	0.003814
+85	0.004467
+86	0.007117
+87	0.007218
+88	0.002893
+89	0.005851
+90	0.005899
+91	0.004993
+92	0.00441
+93	0.006369
+94	0.005708
+95	0.005531
+96	0.00559
+97	0.004649
+98	0.002273
+99	0.004367
+100	0.003896
+101	0.004265
+102	0.00596
+    end
+!!--End PET Time Series Section--
+end
+
+clear chosen zones
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+
+!--Measures Section W 1--
+
+!--Measures Section W 2--
+
+!--Measures Section W 3--
+
+!--------------------------  ET properties
+
+use domain type
+et
+
+properties file
+FSM.etprops
+
+! Field
+choose horizontal faces on layer
+25.0000000                ! layer
+10.0 110.0       ! x1 x2
+0.0 100.0      ! y1 y2
+
+new zone
+1
+
+clear chosen zones
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+
+choose zone number
+1
+read properties
+Generic_Crop
+
+clear chosen zones
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+
+! channel
+choose horizontal faces on layer
+25.0000000                ! layer
+0.0 10.0     ! x1 x2
+0.0 100.0       ! y1 y2
+
+new zone
+2
+
+clear chosen zones
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+
+choose zone number
+2
+
+read properties
+channel
+
+clear chosen zones
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+!!--Begin Solute Transport Initial Concentration Section--
+
+! ! NH4 and NO3 boundary initial concentrations from DSSAT model
+
+! clear chosen nodes
+
+! choose nodes sheet
+! 13
+
+! initial concentration
+! 6000.
+! 3000.
+
+! clear chosen nodes
+
+! choose nodes sheet
+! 12
+
+! initial concentration
+! 5500.
+! 3000. 
+
+! clear chosen nodes
+
+! choose nodes sheet
+! 11
+
+! initial concentration
+! 5000.
+! 3000. 
+
+! clear chosen nodes
+
+! choose nodes sheet
+! 10
+
+! initial concentration
+! 4000.
+! 3000. 
+
+! clear chosen nodes
+
+! choose nodes sheet
+! 9
+
+! initial concentration
+! 4000.
+! 3000. 
+
+! clear chosen nodes
+
+! choose nodes sheet
+! 8
+
+! initial concentration
+! 3000.
+! 2000. 
+
+! clear chosen nodes
+
+! choose nodes sheet
+! 7
+
+! initial concentration
+! 3000.
+! 2000. 
+
+! clear chosen nodes
+
+! choose nodes sheet
+! 6
+
+! initial concentration
+! 2000.
+! 2000. 
+
+! clear chosen nodes
+
+! choose nodes sheet
+! 5
+
+! initial concentration
+! 500.
+! 1000. 
+
+! clear chosen nodes
+
+! choose nodes sheet
+! 4
+
+! initial concentration
+! 500.
+! 500. 
+
+! clear chosen nodes
+
+!!--End Solute Transport Initial Concentration Section--
+!--Measures Section ET 1--
+
+!--Measures Section ET 2--
+
+!--Measures Section ET 3--
+
+!-------------------------- Extra Domains for Measures
+
+!--Measures Section NewDomain 1--
+
+!--Measures Section NewDomain 2--
+
+!--Measures Section NewDomain 3--
+
+!--------------------------  Solution controls
+
+Newton maximum iterations
+22
+Jacobian epsilon
+1.0d-6
+Newton absolute convergence criteria
+1.0d-5
+Newton residual convergence criteria
+1.0d-5
+
+solver acceleration technique
+3
+
+!--------------------------  Timestep controls
+newton iteration control
+20
+water depth control
+0.005
+
+time varying maximum timestep
+0 0.1
+0.4 0.00138889
+0.6 0.1
+end
+minimum timestep
+1E-12
+initial timestep
+1.157407E-5
+maximum timestep multiplier
+1.5
+minimum timestep multiplier
+0.5
+
+!target times
+output times
+! Typical Event-capturing Output Times
+!!--Begin Output Times Section--
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+end
+!!--End Output Times Section--
+
+
+!--------------------------  Output
+
+
+clear chosen zones
+clear chosen nodes
+clear chosen elements
+clear chosen faces
+clear chosen segments
+
+
+!--Measure Couple Section Out 1--
+make observation well from xy
+1
+1, 1
+1, 13
+
+clear chosen zones
+clear chosen elements
+clear chosen nodes
+clear chosen faces
+clear chosen segments
+
+choose faces top
+
+fluid mass balance for olf areas for chosen faces
+1
+
+Nodal fluid mass balance for selected nodes from multifeature shp file
+..\mapping\model_2d_cvs
+dssat_id
+!--Measure Section Out 2--
+
+!--Measure Section Out 3--

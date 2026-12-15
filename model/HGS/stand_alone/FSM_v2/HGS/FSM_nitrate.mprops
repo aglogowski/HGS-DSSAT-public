@@ -1,0 +1,191 @@
+!--------------------------  Material Properties (kg-m-day)
+! NITRATE variant of FSM.mprops (coupled_FSM_n): identical flow properties, plus
+! single-species NO3 transport properties (dispersivity + tortuosity) required by
+! "do transport" — ported from lys_e_nitrate.mprops (coupled_n_v1).
+
+!--Aquifer Section--
+
+!----------------------------------- Aquifer Types from Schilling, Carlier and Carsell and Parrish Papers
+Aq_M1
+    K isotropic
+    8.640e-02
+
+    porosity
+    0.1500000
+
+    unsaturated VAN GENUCHTEN FUNCTIONS
+        alpha
+        7.500
+
+        beta
+        1.840
+
+        residual saturation
+        0.07
+
+        table smoothness factor
+        1.00E-07
+
+        minimum relative permeability
+        1.00E-05
+
+        use tabulated unsaturated functions
+    end
+
+    ! ==== LITERATURE UPDATE 2026-10-06: NO3 transport, field-scale AQUIFER ====
+    ! Previous lysimeter-scale values (aL=0.05, aT=aVT=0.005 m, ported from the
+    ! 1-D lys_e_nitrate column) confined the plume to the injection sheet (16).
+    ! Field-scale values per Gelhar et al. (1992) and
+    ! codebase\water_balance_chekcpoint\nitrate_transport_coupling_guide.md
+    ! Table 2.1 (aquifer aL 1.0-100 m, aT 0.1-10 m); grid Peclet dz/aL <= 1
+    ! for the 1.0 m sublayers (guide S4.2 rule: Pe <= 2-5).
+    longitudinal dispersivity
+    1.0
+    ! aT = aL/10 (guide Table 2.1 ratio)
+    transverse dispersivity
+    0.1
+    ! aVT = aL/10 (ratio retained from previous setup)
+    vertical transverse dispersivity
+    0.1
+    ! tortuosity 0.1 [-] retained (guide Table 2.1 typical value)
+    tortuosity
+    0.1
+
+end material
+
+
+
+!--Soil Section--
+
+! Soil parameters from Arek
+
+gen_soil2
+    K isotropic
+    0.001540
+
+    porosity
+    0.44
+
+    unsaturated VAN GENUCHTEN FUNCTIONS
+       alpha
+        1.2
+
+        beta
+        1.411
+
+        residual saturation
+        0.037
+
+        table smoothness factor
+        1.00E-07
+		generate tables from unsaturated functions
+    end
+
+    ! ==== LITERATURE UPDATE 2026-10-06: NO3 transport, field-scale VADOSE ====
+    ! Previous lysimeter-scale values (aL=0.05, aT=aVT=0.005 m) gave almost no
+    ! spreading below the coupling sheet. aL = 0.5 m = field-scale soil
+    ! dispersivity (Vanderborght & Vereecken 2007 review; guide S4.2 Peclet
+    ! rule dz/aL <= 2 for the 0.5-1.0 m sublayers below the coupling sheet).
+    longitudinal dispersivity
+    0.5
+    ! aT = aL/10 (guide Table 2.1 ratio)
+    transverse dispersivity
+    0.05
+    ! aVT = aL/10 (ratio retained from previous setup)
+    vertical transverse dispersivity
+    0.05
+    ! tortuosity 0.1 [-] retained (guide Table 2.1 typical value)
+    tortuosity
+    0.1
+
+end material 
+   
+gen_soil
+    K isotropic
+    0.000034
+    porosity
+    0.44
+
+    unsaturated VAN GENUCHTEN FUNCTIONS
+        ! VG = deepest DSSAT soil 5 (layers 7-9, 75-150 cm): alpha 1.0 m-1, n 1.401, S_wr = 0.039/0.44
+        alpha
+        1.0
+
+        beta
+        1.401
+
+        residual saturation
+        0.0886
+        table smoothness factor
+        1.00E-07
+		generate tables from unsaturated functions
+    end
+
+end material
+!----------------------------------- Intermediate blend for stability
+Int_Aq_M1_ST_L
+    K isotropic
+    1.469e-01
+
+    porosity
+    0.1500000
+
+    unsaturated VAN GENUCHTEN FUNCTIONS
+        alpha
+        7.500
+
+        beta
+        1.840
+
+        residual saturation
+        0.07
+
+        table smoothness factor
+        1.00E-07
+
+        minimum relative permeability
+        1.00E-05
+
+        use tabulated unsaturated functions
+    end
+
+end material
+
+
+
+!----------------------------------- Soil Ks and n from Carsell and Parrish, VG parameters from EUPTFV2 with Depth 50m and 5% organic matter
+ST_L
+    K isotropic
+    2.496e-01
+
+    porosity
+    0.4510000
+
+    unsaturated VAN GENUCHTEN FUNCTIONS
+        alpha
+        3.600
+
+        beta
+        1.560
+
+        residual saturation
+        0.08
+
+        table smoothness factor
+        1.00E-07
+
+        minimum relative permeability
+        1.00E-05
+
+        use tabulated unsaturated functions
+    end
+
+end material
+
+
+
+!--Measures Section 1--
+
+!--Measures Section 2--
+
+!--Measures Section 3--

@@ -1,0 +1,52 @@
+!--------------------------  Material Properties (kg-m-day)
+
+! Soil parameters from Arek
+
+gen_soil
+    K isotropic
+    0.000034
+    porosity
+    0.44
+
+    unsaturated VAN GENUCHTEN FUNCTIONS
+        ! VG = deepest DSSAT soil 5 (layers 7-9, 75-150 cm): alpha 1.0 m-1, n 1.401, S_wr = 0.039/0.44
+        alpha
+        1.0
+
+        beta
+        1.401
+
+        residual saturation
+        0.0886
+        table smoothness factor
+        1.00E-07
+		generate tables from unsaturated functions
+    end
+
+end material
+gen_soil2
+    K isotropic
+    0.000430
+
+    porosity
+    0.44
+
+    unsaturated VAN GENUCHTEN FUNCTIONS
+       alpha
+        1.2
+
+        beta
+        1.411
+
+        residual saturation
+        0.037
+
+        table smoothness factor
+        1.00E-07
+		generate tables from unsaturated functions
+    end
+
+end material
+
+
+

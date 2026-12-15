@@ -1,0 +1,87 @@
+!--------------------------  ET Properties
+
+!--Baseline Land Cover Section--
+
+!----------------------------------- Channel
+channel
+    evaporation depth
+    0.40
+
+    root depth
+    0.00
+
+    lai tables
+    0.00 0.00
+    100000.00 0.00
+    end
+
+    transpiration fitting parameters
+    0.16
+    0.00
+    2.00
+
+    transpiration limiting pressure head
+    -80.00
+    -8.00
+    1000.00
+    1000.00
+
+    evaporation limiting pressure head
+    -160.00
+    -1.12
+
+    canopy storage parameter
+    0.00
+
+    initial interception storage
+    0.00
+
+end
+
+
+
+!----------------------------------- Field Cover
+Generic_Crop
+    evaporation depth
+    0.40
+
+    root depth
+    1.50
+
+    rdf quadratic decay function
+
+    lai tables
+    0.00 5.00
+    100000.00 5.00
+    end
+
+    transpiration fitting parameters
+    0.16
+    0.00
+    2.00
+
+    transpiration limiting pressure head
+    -160.00
+    -15.00
+    1000.00
+    1000.00
+
+    evaporation limiting pressure head
+    -160.00
+    -1.12
+
+    canopy storage parameter
+    0.00
+
+    initial interception storage
+    0.00
+
+end
+
+
+
+!--Measures Section 1--
+
+!--Measures Section 2--
+
+!--Measures Section 3--

@@ -1,0 +1,156 @@
+!--------------------------  Material Properties (kg-m-day)
+! 5-soil variant of lys_e.mprops: the 9 DSSAT layers of profile IBWH980019
+! (INFO.OUT, Soil RETC + SOILDYN) grouped into 5 distinct hydraulic soils.
+! alpha: DSSAT cm^-1 * 100 -> m^-1; beta = DSSAT n;
+! residual saturation S_wr = DSSAT theta_r / porosity.
+! K is not given by DSSAT (SSKS = -99); gen_soil2 value kept for all soils.
+
+! Soil below the coupled zone (NoCoup, 150-300 cm depth), unchanged
+gen_soil
+    K isotropic
+    0.000034
+    porosity
+    0.44
+
+    unsaturated VAN GENUCHTEN FUNCTIONS
+        ! VG = deepest DSSAT soil 5 (layers 7-9, 75-150 cm): alpha 1.0 m-1, n 1.401, S_wr = 0.039/0.44
+        alpha
+        1.0
+
+        beta
+        1.401
+
+        residual saturation
+        0.0886
+        table smoothness factor
+        1.00E-07
+		generate tables from unsaturated functions
+    end
+
+end material
+
+! DSSAT soil 1: DSSAT layer(s) 1, 2, 0-15 cm depth (theta_r=0.037, LL=0.096, DUL=0.230)
+dssat_soil1
+    K isotropic
+    0.000430
+
+    porosity
+    0.44
+
+    unsaturated VAN GENUCHTEN FUNCTIONS
+        alpha
+        1.2
+
+        beta
+        1.411
+
+        residual saturation
+        0.0841
+
+        table smoothness factor
+        1.00E-07
+        generate tables from unsaturated functions
+    end
+
+end material
+
+! DSSAT soil 2: DSSAT layer(s) 3, 15-30 cm depth (theta_r=0.043, LL=0.112, DUL=0.250)
+dssat_soil2
+    K isotropic
+    0.000430
+
+    porosity
+    0.44
+
+    unsaturated VAN GENUCHTEN FUNCTIONS
+        alpha
+        1.1
+
+        beta
+        1.368
+
+        residual saturation
+        0.0977
+
+        table smoothness factor
+        1.00E-07
+        generate tables from unsaturated functions
+    end
+
+end material
+
+! DSSAT soil 3: DSSAT layer(s) 4, 30-45 cm depth (theta_r=0.036, LL=0.094, DUL=0.220)
+dssat_soil3
+    K isotropic
+    0.000430
+
+    porosity
+    0.44
+
+    unsaturated VAN GENUCHTEN FUNCTIONS
+        alpha
+        1.3
+
+        beta
+        1.414
+
+        residual saturation
+        0.0818
+
+        table smoothness factor
+        1.00E-07
+        generate tables from unsaturated functions
+    end
+
+end material
+
+! DSSAT soil 4: DSSAT layer(s) 5, 6, 45-75 cm depth (theta_r=0.039, LL=0.103, DUL=0.220)
+dssat_soil4
+    K isotropic
+    0.000430
+
+    porosity
+    0.44
+
+    unsaturated VAN GENUCHTEN FUNCTIONS
+        alpha
+        1.4
+
+        beta
+        1.384
+
+        residual saturation
+        0.0886
+
+        table smoothness factor
+        1.00E-07
+        generate tables from unsaturated functions
+    end
+
+end material
+
+! DSSAT soil 5: DSSAT layer(s) 7, 8, 9, 75-150 cm depth (theta_r=0.039, LL=0.102, DUL=0.250)
+dssat_soil5
+    K isotropic
+    0.000430
+
+    porosity
+    0.44
+
+    unsaturated VAN GENUCHTEN FUNCTIONS
+        alpha
+        1
+
+        beta
+        1.401
+
+        residual saturation
+        0.0886
+
+        table smoothness factor
+        1.00E-07
+        generate tables from unsaturated functions
+    end
+
+end material
+

@@ -1,0 +1,174 @@
+!--------------------------  ET Properties
+
+!--Baseline Land Cover Section--
+
+!----------------------------------- Channel
+channel
+    evaporation depth
+    0.40
+
+    root depth
+    0.00
+
+    lai tables
+    0.00 0.00
+    100000.00 0.00
+    end
+
+    transpiration fitting parameters
+    0.16
+    0.00
+    2.00
+
+    transpiration limiting pressure head
+    -80.00
+    -8.00
+    -0.15
+    0.90
+
+    evaporation limiting pressure head
+    -150.00
+    -1.12
+
+    canopy storage parameter
+    0.00
+
+    initial interception storage
+    0.00
+
+end
+
+
+
+!----------------------------------- Field Cover
+Generic_Crop
+    evaporation depth
+    0.40
+
+    root depth
+    1.50
+
+    rdf quadratic decay function
+
+    lai tables
+    0.00 5.00
+    100000.00 5.00
+    end
+
+    transpiration fitting parameters
+    0.30
+    0.15
+    1
+
+    transpiration limiting saturations
+    ! DSSAT LL-based (S = theta/0.44): uptake 0 below LL, full uptake ~0.05 above LL
+    0.218   ! wilting point = DSSAT LL 0.096 / 0.44
+    0.34    ! field capacity = (LL + 0.05) / 0.44, DSSAT RWU reaches RWUMX
+    0.74
+    1
+
+    evaporation limiting saturations
+    0.029
+    1
+
+    canopy storage parameter
+    0.00
+
+    initial interception storage
+    0.00
+
+end
+
+
+
+!----------------------------------- Forest (partial coupling 'hgs_et' material)
+! FIRST-GUESS parameters for the 3-zone test (field / river / forest) — REVIEW
+! before using results: deeper roots and higher LAI than the crop, no canopy
+! interception yet (kept 0 like the other materials so the water balance
+! stays comparable).  Receives the FULL daily PET of the standalone series.
+forest
+    evaporation depth
+    0.20
+
+    root depth
+    2.00
+
+    rdf quadratic decay function
+
+    lai tables
+    0.00 4.00
+    100000.00 4.00
+    end
+
+    transpiration fitting parameters
+    0.16
+    0.00
+    2.00
+
+    transpiration limiting pressure head
+    -160.00
+    -15.00
+    -0.15
+    0.90
+
+    evaporation limiting pressure head
+    -150.00
+    -1.12
+
+    canopy storage parameter
+    0.00
+
+    initial interception storage
+    0.00
+
+end
+
+
+
+!----------------------------------- No ET (partial coupling 'no_et' nodes)
+! Assigned to surface faces that must not lose water to evapotranspiration
+! (urban / sealed areas, or areas whose ET is handled elsewhere).  Those faces
+! also receive NO potential-evapotranspiration BC, so this material is a
+! second safeguard: zero LAI, zero root depth, nominal evaporation depth.
+no_ET
+    evaporation depth
+    0.01
+
+    root depth
+    0.00
+
+    lai tables
+    0.00 0.00
+    100000.00 0.00
+    end
+
+    transpiration fitting parameters
+    0.16
+    0.00
+    2.00
+
+    transpiration limiting pressure head
+    -80.00
+    -8.00
+    -0.15
+    0.90
+
+    evaporation limiting pressure head
+    -150.00
+    -1.12
+
+    canopy storage parameter
+    0.00
+
+    initial interception storage
+    0.00
+
+end
+
+
+
+!--Measures Section 1--
+
+!--Measures Section 2--
+
+!--Measures Section 3--
